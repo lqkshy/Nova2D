@@ -2,6 +2,7 @@
 #define DAMAGESYSTEM_H
 
 #include "../ECS/ECS.h"
+#include "../Audio/Audio.h"
 #include "../Components/BoxColliderComponent.h"
 #include "../Components/ProjectileComponent.h"
 #include "../Components/HealthComponent.h"
@@ -54,6 +55,7 @@ class DamageSystem: public System {
                 // Kills the player when health reaches zero
                 if (health.healthPercentage <= 0) {
                     player.Kill();
+                    Audio::PlayExplosion();
                 }
 
                 // Kill the projectile
@@ -76,6 +78,7 @@ class DamageSystem: public System {
                 // Kills the enemy when health reaches zero
                 if (health.healthPercentage <= 0) {
                     enemy.Kill();
+                    Audio::PlayExplosion();
                 }
 
                 // Kill the projectile

@@ -2,6 +2,7 @@
 #define PROJECTILEEMITSYSTEM_H
 
 #include "../ECS/ECS.h"
+#include "../Audio/Audio.h"
 #include "../Components/TransformComponent.h"
 #include "../Components/RigidBodyComponent.h"
 #include "../Components/SpriteComponent.h"
@@ -67,6 +68,7 @@ class ProjectileEmitSystem: public System {
 
                     SpawnProjectile(registry, origin, direction * speed, emitter);
                     emitter.lastEmissionTime = now;
+                    Audio::PlayShoot();
                     continue;
                 }
 

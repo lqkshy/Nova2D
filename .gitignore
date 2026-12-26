@@ -22,3 +22,7 @@ Release/
 *.FileListAbsolute.txt
 *.Build.CppClean.log
 libs/lua/liblua54.a
+build/
+dist/
+highscore.txt
+imgui.ini

@@ -1,6 +1,7 @@
 #include "./Game.h"
 #include "./LevelLoader.h"
 #include "./UI.h"
+#include "../Audio/Audio.h"
 #include "../Logger/Logger.h"
 #include "../ECS/ECS.h"
 #include "../Components/TransformComponent.h"
@@ -99,6 +100,8 @@ void Game::Initialize() {
     lua.open_libraries(sol::lib::base, sol::lib::math, sol::lib::os);
     ScriptSystem().CreateLuaBindings(lua);
 
+    Audio::Init();
+
     // UI fonts and menu textures
     titleFont = TTF_OpenFont("./assets/fonts/charriot.ttf", 84.0f);
     menuFont  = TTF_OpenFont("./assets/fonts/charriot.ttf", 36.0f);
@@ -131,6 +134,8 @@ void Game::Destroy() {
     if (hudFont)   TTF_CloseFont(hudFont);
     if (smallFont) TTF_CloseFont(smallFont);
     titleFont = menuFont = hudFont = smallFont = nullptr;
+
+    Audio::Shutdown();
 
     if (renderer) SDL_DestroyRenderer(renderer);
     if (window) SDL_DestroyWindow(window);
@@ -403,6 +408,7 @@ void Game::Update() {
     if (enemiesTotal > 0 && enemiesLeft == 0) {
         score += LEVEL_CLEAR_BONUS;
         UpdateHighScore();
+        Audio::PlayLevelComplete();
         SetState(LevelExists(currentLevel + 1) ? GameState::LevelComplete : GameState::Victory);
         return;
     }
@@ -621,6 +627,7 @@ void Game::Run() {
     while (isRunning) {
         ProcessInput();
         Update();
+        Audio::SetHelicopter(state == GameState::Playing);
         Render();
 
         // Manual frame cap only if VSync is not available

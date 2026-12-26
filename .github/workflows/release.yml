@@ -1,0 +1,25 @@
+name: Build game
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release
+      - run: cmake --install build --config Release --prefix dist
+      - run: Compress-Archive -Path dist/* -DestinationPath Nova2D-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nova2D-windows
+          path: dist
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create $env:GITHUB_REF_NAME Nova2D-windows.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
